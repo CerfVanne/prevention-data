@@ -57,7 +57,7 @@
 | id_contrato | texte | CT- +6 chiffres | CT-004521 | clé étrangère |
 |fecha_tratamiento|date|DD-MM-AAAA|12-03-2025|
 |fecha_reembolso|date|DD-MM-AAAA|18-03-2025|doit être supérieur ou égal à fecha_tratamiento|
-|categoria_tratamiento|texte|consulta/farmacia/optic/dental|
+|categoria_tratamiento|texte|consulta/farmacia/optica/dental|
 |monto_gastado|decimal|point decimal|120.00|en euros|
 |porcentaje_cobertura|decimal|point decimal|0.7|Entre 0 et 1|
 |estado|texte|pagado/rechazado/en espera|pagado|
@@ -103,7 +103,7 @@
 | colonne | Table | France | Espagne | Transformation |
 |---|---|---|---|---|
 | member_id | members | id_adherent | DNI |FR : 'country_code'+'-'+'source_member_id', ES : 'country_code'+'-'+'source_member_id'|
-| country_code | members |---|---||
+| country_code | members |---|---|constante posée par le connecteur|
 |source_member_id|members|id_adherent|HMAC DNI||
 |contract_id|members|id_contrat |id_contrato |FR: 'country_code'+'-'+'id_contrat', ES : 'country_code'+'-'+'id_contrato'|
 |birth_date|members|date_naissance|fecha_nacimiento|mise au format ISO YYYY-MM-DD|
@@ -112,18 +112,18 @@
 |guarantee_level|contracts|niveau_garantie |nivel_garantia |traduction des deux pour donner [Essential/Comfort/Premium] |
 |start_date|contracts|date_debut |fecha_inicio |mise au format ISO YYYY-MM-DD|
 |end_date|contracts|date_fin |fecha_fin |mise au format ISO YYYY-MM-DD|
-|status|contracts| statut | estado |traduit dans les deux cas pour avoir dans le modèle commun [active/released]|
+|status|contracts| statut | estado |traduit dans les deux cas pour avoir dans le modèle commun [active/terminated]|
 |claim_id|claims|id_remboursement |id_reembolso|FR:'country_code'+'-'+'id_remboursement', ES:'country_code'+'-'+'id_reembolso'|
 |source_member_id|claims|id_adherent|HMAC DNI||
 | member_id | claims | id_adherent | DNI |FR : 'country_code'+'-'+'source_member_id', ES : 'country_code'+'-'+'source_member_id'|
-|country_code|claims|---|---|---|
+|country_code|claims|---|---|constante posée par le connecteur|
 |contract_id|claims|id_contrat|id_contrato|FR: 'country_code'+'-'+'id_contrat', ES : 'country_code'+'-'+'id_contrato'|
 |care_date|claims|date_soin|fecha_tratamiento|mise au format ISO YYYY-MM-DD|
 |reimbursement_date|claims|date_remboursement|fecha_reembolso|mise au format ISO YYYY-MM-DD|
 |care_category|claims|categorie_soin|categoria_tratamiento|traduction dans les deux cas pour obtenir dans le système commun [consultation/pharmacy/optical/dental]|
 |expense_amount|claims|montant_depense|monto_gastado|---|
 |reimbursed_amount|claims|montant_remboursement|---|FR: 'montant_remboursement', ES:'monto_gastado'*'porcentaje_cobertura' |
-|currency|claims|---|---|---|
+|currency|claims|---|---|constante posée par le connecteur|
 |status|claims|statut|estado|traduit dans les deux cas pour obtenir dans le système commun [paid/rejected/pending] |
 
 ## 4.1 Les traductions de valeurs
@@ -136,10 +136,10 @@
 |contract.status|résilié|rescindido|terminated|
 |claims.care_category|consultation|consulta|consultation|
 |claims.care_category|pharmacie|farmacia|pharmacy|
-|claims.care_category|optique|optical|optical|
+|claims.care_category|optique|optica|optical|
 |claims.care_category|dentaire|dental|dental|
 |claims.status|payé|pagado|paid|
-|claims.status|rejeté|rechazado|released|
+|claims.status|rejeté|rechazado|rejected|
 |claims.status|en attente|en espera|pending|
 
 
@@ -153,27 +153,29 @@ Pour harmoniser dans le système commun, il nous faut avoir une seule donnée, n
 
 3. FR: Jointure avec adhérent
 
-Il faut harmoniser, concernant les formats de nombre, nous nous sommes mis d'accord dans le système commun pour le point décimal, cela évitera au futur d'avoir des nombres considérés comme des chaînes de caractères car la décimale est séparée par une virgule
+dans le système Français, la table 'remboursement n'a pas de id_contrat, donc il faut passer par la table contrat pour y retrouver l'id du contrat associé au membre
 
 ## 6. Relations
-- members.contract_id --> contracts.contracts_id (un contrat à plusieurs membres)
-- claim_id.contract_id -->contracts.contract_id --> claim_id.contract_id  (un contrat peut faire l'objet de plusieurs remboursements mais un remboursement ne concerne qu'un contrat)
+- members.contract_id --> contracts.contract_id (un contrat à plusieurs membres)
+- claim_id.contract_id --> contracts.contract_id (un contrat peut faire l'objet de plusieurs remboursements mais un remboursement ne concerne qu'un contrat)
 - `claims.member_id` → `members.member_id` (un membre a plusieurs remboursements ; un remboursement concerne un seul membre)
 
 ## 7. Gouvernance
-Nous laissons le CIF espagnol tel quel, car ce nméro est publique. 
+Nous laissons le CIF espagnol tel quel, car ce numéro est publique. le DNI est pseudonymisé par HMAC avec une clé secrète, la table de correspondance a un accès restreint, et il s'agit de pseudonymisation et non d'anonymisation. Le plan est dans mon message sur le hachage.
 
-## 8. à implémenter aux TD suivants
-- passer toutes les données avec une majuscule en minuscule
-- date à adapter entre espagne et système anglais
-- traduire niveau de garantie et état/estado
-- convertir format date française (DD/MM/YYYY --> YYYY/MM/DD)
-- générer country_code à partir de la provenance du fichier
-- convertir toutes les dates au format 'AAAA-MM-DD'
-- passage de montant_depenser et montant_remboursement en point décimal
-- format date pour fecha_nacimiento à changer (DD-MM-YYYY --> YYYY-MM-DD)
-- format date pour fecha_inicio à changer (DD-MM-YYYY --> YYYY-MM-DD)
-- format date pour fecha_fin à changer (DD-MM-YYYY --> YYYY-MM-DD)
-- format date pour fecha_tratamiento à changer (DD-MM-YYYY --> YYYY-MM-DD)
-- format date pour fecha_reembolso à changer (DD-MM-YYYY --> YYYY-MM-DD)
-- faire le calcul monto_gastado*porcentaje_cobertura puis l'arrondir à deux décimale pour obtenir reimbursed_amount
+## 8. À implémenter aux TD suivants
+
+### Conversions de format
+- Toutes les dates en `AAAA-MM-JJ` (France : `JJ/MM/AAAA`, Espagne : `JJ-MM-AAAA`)
+- Montants français (`montant_depense`, `montant_remboursement`) : virgule décimale → point décimal
+- Valeurs de texte en minuscules, puis traduites selon la section 4.1
+- Espagne : `reimbursed_amount` = `monto_gastado` × `porcentaje_cobertura`, arrondi à 2 décimales ; vide si le statut est `rejected`
+
+### Identifiants et gouvernance
+- Espagne : pseudonymiser le DNI par HMAC-SHA256 avec une clé secrète, à l'ingestion
+- Table de correspondance DNI ↔ `member_id`, en accès restreint
+- France : jointure `remboursements` → `adherents` pour récupérer `id_contrat` (absent de la table source)
+
+### Valeurs posées par le connecteur
+- `country_code` : `FR` ou `ES`, selon le connecteur utilisé (et non selon le fichier)
+- `currency` : `EUR`
