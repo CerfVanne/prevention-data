@@ -33,11 +33,11 @@
 
 ## 2. Espagne (système B)
 ### Table `miembros`
-| Colonne | Type | Description | Exemple | Remarque |
-|---|---|---|---|---|
-| DNI | texte | 8 cifras + 1 letra | 12345678A | clé primaire |
-| id_contrato | texte | CT-+6 cifras | CT-004521 | clé étrangère |
-| fecha_nacimiento | date | DD-MM-AAAA |14-03-1985|debe ser inferior a la fecha de hoy|
+| Colonne | Type | Description | Exemple | Remarque |sensibilité|
+|---|---|---|---|---|---|
+| DNI | texte | 8 cifras + 1 letra | 12345678A | clé primaire |attention avec l'anonymisation, c'est une donnée sensible, même pseudonimysé|
+| id_contrato | texte | CT-+6 cifras | CT-004521 | clé étrangère ||
+| fecha_nacimiento | date | DD-MM-AAAA |14-03-1985|debe ser inferior a la fecha de hoy|attention car nous le DNI est associé|
 
 ### Table `contratos`
 | Colonne | Type | Description | Exemple | Remarque |
@@ -95,9 +95,9 @@
 |reimbursement_date|date|AAAA-MM-DD|2025-03-18|doit être supérieur ou égal à care_date|
 |care_category|texte|consultation/pharmacy/optical/dental|
 | expense_amount | decimal | point decimale | 120.00 | en euros |
-| reimbursed_amount | decimal | point decimal round two decimal| 'montant_remboursement' for France OR 'Spend_amount*porcentaje_cobertura for Spain | en euros |
+| reimbursed_amount | decimal | point decimal round two decimal| 'montant_remboursement' for France OR 'Spend_amount*porcentaje_cobertura for Spain | vide si remboursement rejeté car un remboursement il peut ne pas y avoir de remboursement sur un soin|
 |currency|text||EUR
-|status|texte|paid/released/pending|paid|
+|status|texte|paid/rejected/pending|paid|
 
 ## 4. Correspondance dans le modèle commun
 | colonne | Table | France | Espagne | Transformation |
@@ -160,7 +160,10 @@ Il faut harmoniser, concernant les formats de nombre, nous nous sommes mis d'acc
 - claim_id.contract_id -->contracts.contract_id --> claim_id.contract_id  (un contrat peut faire l'objet de plusieurs remboursements mais un remboursement ne concerne qu'un contrat)
 - `claims.member_id` → `members.member_id` (un membre a plusieurs remboursements ; un remboursement concerne un seul membre)
 
-à implémenter aux TD suivants
+## 7. Gouvernance
+Nous laissons le CIF espagnol tel quel, car ce nméro est publique. 
+
+## 8. à implémenter aux TD suivants
 - passer toutes les données avec une majuscule en minuscule
 - date à adapter entre espagne et système anglais
 - traduire niveau de garantie et état/estado
